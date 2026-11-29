@@ -1156,6 +1156,10 @@ A validação do incremento deve considerar as evidências de execução das int
 Durante essa etapa, os principais desafios técnicos previstos envolveram a definição da comunicação entre os módulos, a estruturação dos modelos de dados e a preparação de uma arquitetura que permitisse integrar posteriormente o WhatsApp e o serviço de inteligência artificial.
 Também foi necessário considerar a separação entre os ambientes de desenvolvimento e a configuração adequada das dependências.
 
+## Burndown Sprint 1
+
+![Burndown Sprint 1](./frontend/src/assets/burndown-spt1.png)
+
 ## Sprint 2 — Orientação e Atendimento Presencial
 
 - Período: 15/09/2026 a 19/10/2026
@@ -1193,6 +1197,11 @@ A integração completa pelo WhatsApp deve ser considerada validada somente quan
 Os principais pontos técnicos dessa etapa envolveram a sincronização das informações entre o chatbot e o backend, a manutenção do contexto das sessões e a prevenção de conflitos de horários.
 Outro desafio foi garantir que as orientações apresentadas estivessem relacionadas aos fluxos definidos e às informações disponíveis na documentação do PROCON.
 As funcionalidades de lembrete e registro completo das interações também exigem validação específica, pois sua inclusão no Sprint Backlog não comprova, isoladamente, sua conclusão.
+
+## Burndown Sprint 2
+
+![Burndown Sprint 2](./frontend/src/assets/burndown-spt2.png)
+
 
 ## Sprint 3 — Administração, Segurança e Entrega
 
@@ -1260,6 +1269,14 @@ Durante a configuração e execução dos testes, foram identificadas dificuldad
 Essas condições ocasionaram falhas por timeout quando os testes E2E eram executados juntamente com os testes convencionais.
 Para corrigir o problema, as suítes foram separadas em arquivos de configuração específicos do Vitest, com tratamento adequado para testes que dependem de serviços externos.
 Também foram realizados ajustes no fluxo de branches e Pull Requests para integrar as alterações à branch develop.
+
+## Burndown Sprint 3
+
+![Burndown Sprint 3](./frontend/src/assets/burndown-spt3.png)
+
+## Burndown de Desenvolvimento
+
+
 
 ---
 # :computer: EQUIPE
