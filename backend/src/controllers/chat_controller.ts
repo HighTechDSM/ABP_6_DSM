@@ -1,4 +1,3 @@
-
 import type { Request, Response } from "express";
 import { randomUUID } from "node:crypto";
 import { pool } from "../config/database.js";
@@ -219,20 +218,15 @@ async function prosseguirComDadosExistentes(
         erroPython,
       );
 
-      throw new Error(
-        "Não foi possível iniciar a sessão do chatbot Python.",
-      );
+      throw new Error("Não foi possível iniciar a sessão do chatbot Python.", {
+        cause: erroPython,
+      });
     }
 
     const resposta =
       "Seus dados já foram identificados. Digite sua dúvida para continuar o atendimento.";
 
-    await salvarMensagem(
-      sessaoId,
-      "BOT",
-      resposta,
-      "resposta_usuario",
-    );
+    await salvarMensagem(sessaoId, "BOT", resposta, "resposta_usuario");
 
     return res.status(200).json({
       sessionId,
@@ -436,9 +430,7 @@ async function processarAgendamento(
   }
 
   const data = dataDoBanco(sessao.agendamento_data_temp);
-  const horario = String(
-    sessao.agendamento_horario_temp ?? "",
-  ).slice(0, 5);
+  const horario = String(sessao.agendamento_horario_temp ?? "").slice(0, 5);
 
   try {
     const agendamento = await criarAgendamentoService({
@@ -458,21 +450,14 @@ async function processarAgendamento(
       [sessaoId],
     );
 
-    const documentos = obterDocumentosPorCategoria(
-      sessao.categoria,
-    );
+    const documentos = obterDocumentosPorCategoria(sessao.categoria);
 
     const resposta =
       `✅ Sua solicitação de atendimento foi registrada para ${formatarData(data)} às ${horario}.\n\n` +
       `📋 Documentos necessários para o atendimento:\n` +
       documentos.map((doc) => `- ${doc}`).join("\n");
 
-    await salvarMensagem(
-      sessaoId,
-      "BOT",
-      resposta,
-      "resposta_usuario",
-    );
+    await salvarMensagem(sessaoId, "BOT", resposta, "resposta_usuario");
 
     return res.status(201).json({
       resposta,
@@ -519,10 +504,7 @@ async function processarAgendamento(
 // INICIAR CONVERSA
 // ======================================================
 
-export async function iniciarConversa(
-  _req: Request,
-  res: Response,
-) {
+export async function iniciarConversa(_req: Request, res: Response) {
   try {
     const sessionId = randomUUID();
 
@@ -543,12 +525,7 @@ export async function iniciarConversa(
     const resposta =
       "Olá! Para iniciar seu atendimento no PROCON, qual é o seu nome completo?";
 
-    await salvarMensagem(
-      Number(sessao.id),
-      "BOT",
-      resposta,
-      "aguardando_nome",
-    );
+    await salvarMensagem(Number(sessao.id), "BOT", resposta, "aguardando_nome");
 
     return res.status(201).json({
       sessionId,
@@ -570,10 +547,7 @@ export async function iniciarConversa(
 // ENVIAR MENSAGEM
 // ======================================================
 
-export async function enviarMensagem(
-  req: Request,
-  res: Response,
-) {
+export async function enviarMensagem(req: Request, res: Response) {
   try {
     const { sessionId, mensagem } = req.body;
 
@@ -647,9 +621,7 @@ export async function enviarMensagem(
       await salvarMensagem(
         sessaoId,
         "USUARIO",
-        etapaCadastro === "aguardando_cpf"
-          ? "CPF informado"
-          : texto,
+        etapaCadastro === "aguardando_cpf" ? "CPF informado" : texto,
         etapaCadastro,
       );
 
@@ -782,10 +754,7 @@ export async function enviarMensagem(
         );
       }
 
-      const {
-        cadastro_nome: nome,
-        cadastro_telefone: telefone,
-      } = sessao;
+      const { cadastro_nome: nome, cadastro_telefone: telefone } = sessao;
 
       if (!nome || !telefone) {
         return res.status(409).json({
@@ -865,21 +834,13 @@ export async function enviarMensagem(
       try {
         await iniciarChatbot(sessionId);
       } catch (erroPython) {
-        console.error(
-          "Aviso: chatbot Python indisponível:",
-          erroPython,
-        );
+        console.error("Aviso: chatbot Python indisponível:", erroPython);
       }
 
       const resposta =
         "Cadastro concluído! Escreva sua dúvida com suas próprias palavras para eu procurar uma orientação na base de conhecimento.";
 
-      await salvarMensagem(
-        sessaoId,
-        "BOT",
-        resposta,
-        "resposta_usuario",
-      );
+      await salvarMensagem(sessaoId, "BOT", resposta, "resposta_usuario");
 
       return res.status(200).json({
         sessionId,
@@ -894,12 +855,7 @@ export async function enviarMensagem(
     // ATENDIMENTO PELO CHATBOT
     // --------------------------------------------------
 
-    await salvarMensagem(
-      sessaoId,
-      "USUARIO",
-      texto,
-      "resposta_usuario",
-    );
+    await salvarMensagem(sessaoId, "USUARIO", texto, "resposta_usuario");
 
     const resultado = await atenderPerguntaLivre({
       sessionId,
@@ -917,12 +873,7 @@ export async function enviarMensagem(
       ? resultado.resposta
       : "Não encontrei uma orientação suficientemente relacionada à sua dúvida. Você gostaria de solicitar um atendimento presencial no PROCON? Responda sim ou não.";
 
-    await salvarMensagem(
-      sessaoId,
-      "BOT",
-      resposta,
-      proximaEtapa,
-    );
+    await salvarMensagem(sessaoId, "BOT", resposta, proximaEtapa);
 
     await pool.query(
       `UPDATE sessoes
@@ -977,10 +928,7 @@ export async function enviarMensagem(
 // OBTER HISTÓRICO DA CONVERSA
 // ======================================================
 
-export async function obterHistorico(
-  req: Request,
-  res: Response,
-) {
+export async function obterHistorico(req: Request, res: Response) {
   try {
     const sessionId = req.params.sessionId;
 
@@ -1025,10 +973,7 @@ export async function obterHistorico(
 // LISTAR CONVERSAS
 // ======================================================
 
-export async function listarConversas(
-  _req: Request,
-  res: Response,
-) {
+export async function listarConversas(_req: Request, res: Response) {
   try {
     const resultado = await pool.query(`
       SELECT
