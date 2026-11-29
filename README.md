@@ -1276,7 +1276,7 @@ Também foram realizados ajustes no fluxo de branches e Pull Requests para integ
 
 ## Burndown de Desenvolvimento
 
-
+![Burndown Sprint](./frontend/src/assets/chart-line.png)
 
 ---
 # :computer: EQUIPE
